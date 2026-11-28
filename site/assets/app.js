@@ -1,5 +1,5 @@
 import {shuffle} from "./random-order.js";
-import {buildOriginalTests,sourceTestView,pickSourceTestQuestion,recordSourceTestAnswer,restartSourceTest} from "./original-test-practice.js?v=20261129-random-order";
+import {buildOriginalTests,sourceTestView,pickSourceTestQuestion,recordSourceTestAnswer,restartSourceTest,adjacentSourceTests} from "./original-test-practice.js?v=20261129-adjacent-tests";
 import {GROUP_SIZES,studyProgressView,setStudyGroupSize,usesStudyProgress,recordModeStudyCompletion} from "./study-progress.js?v=20261129-isolated-progress";
 import {createPracticeToolbar} from "./practice-toolbar.js";
 import {additionalQuestions,appendAdditionalQuestions} from "../data/additional-questions.js";
@@ -351,7 +351,13 @@ function drawSourceTestSummary(root,test){
  const view=sourceTestView(p(),test);
  const summary=e("div","source-test-summary");
  summary.append(e("h3","","Test "+test.number+" · 本套已完成"),e("p","","答对 "+view.correct+" / "+view.total+" 道 · 答错 "+view.wrong+" · 不懂 "+view.unsure),e("p","muted","已完成 "+view.completedRuns+" 次，错题、收藏和累计学习记录继续保留。"));
- const actions=e("div","group");actions.append(button("再练一次","primary",()=>{if(restartSourceTest(p(),test)){persist();question=null;next();}}),button("返回随机练习","secondary",()=>selectSourceTest("")));summary.append(actions);root.append(summary);
+ const {previous,next:following}=adjacentSourceTests(originalTests,test.number);
+ const actions=e("div","group source-test-navigation");
+ const previousButton=button(previous?"← 上一套 · Test "+previous.number:"← 上一套","secondary",()=>{if(previous)selectSourceTest(previous.number);});
+ const nextButton=button(following?"下一套 · Test "+following.number+" →":"下一套 →","primary",()=>{if(following)selectSourceTest(following.number);});
+ previousButton.disabled=!previous;nextButton.disabled=!following;
+ actions.append(previousButton,nextButton,button("再练一次","secondary",()=>{if(restartSourceTest(p(),test)){persist();question=null;next();}}),button("返回随机练习","secondary",()=>selectSourceTest("")));
+ summary.append(actions);root.append(summary);
 }
 function drawQuiz(){
  const quiz=$("quiz"),test=activeSourceTest();

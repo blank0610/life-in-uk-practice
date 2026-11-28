@@ -144,3 +144,6 @@ QA 20–30.zip 后续已核对 #798–837，共新增40道至同一题库，当�
 
 ## 随机练习计数及每小时全库巡检
 全库轮次和学习组计数只在全部题库随机练习显示、增加。原始 Test 独立进度、专项复习、累计成绩等保留。全库规则扫描由 GitHub Actions 每小时执行；最新覆盖及疑点报告在 [audit-reports 分支](https://github.com/blank0610/life-in-uk-practice/tree/audit-reports/development)，ChatGPT Auto Run 负责核实结果与复核疑点，不把规则扫描当作原图核验。详见 D011。
+
+### 套题完成后导航
+完成原始 Test 后，可直接选择上一套或下一套，保留已有进度；首尾不循环。仍可再练一次或返回随机练习。详见 D012。

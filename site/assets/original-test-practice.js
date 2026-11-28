@@ -65,3 +65,10 @@ export function restartSourceTest(progress,test,random=Math.random){
  }
  s.results={};s.cursor=0;return true;
 }
+
+// Navigate the actual available source-test numbers; never wrap or reset a session.
+export function adjacentSourceTests(tests,currentNumber){
+ const available=tests.filter(t=>t.available).slice().sort((a,b)=>a.number-b.number);
+ const index=available.findIndex(t=>t.number===currentNumber);
+ return index<0?{previous:null,next:null}:{previous:available[index-1]??null,next:available[index+1]??null};
+}

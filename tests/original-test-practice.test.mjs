@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {loadQuestionBank} from "../scripts/audit-question-bank.mjs";
 import {ORIGINAL_TESTS,ORIGINAL_TEST_VARIANTS} from "../site/data/original-tests.js";
-import {buildOriginalTests,sourceTestView,pickSourceTestQuestion,recordSourceTestAnswer,restartSourceTest} from "../site/assets/original-test-practice.js";
+import {buildOriginalTests,sourceTestView,pickSourceTestQuestion,recordSourceTestAnswer,restartSourceTest,adjacentSourceTests} from "../site/assets/original-test-practice.js";
 const bank=loadQuestionBank(),sets=buildOriginalTests(bank);
 test("原图40套各24题，全部引用有效题ID，无新题或旧ID删除",()=>{
  assert.deepEqual(sets.map(t=>t.number),Array.from({length:40},(_,i)=>i+1));
@@ -98,4 +98,32 @@ test("界面接入独立选择器且随机模式仍使用原调度",()=>{
  const unsure=app.slice(app.indexOf("function unsure()"),app.indexOf("function announceStudyMilestone"));
  assert(/feedback="unsure";\s*const test=activeSourceTest\(\);if\(test\)recordSourceTestAnswer\(pr,test,question.id,feedback\)/.test(unsure));
  assert(app.includes('drawSourceTestSummary(quiz,test)'));
+});
+
+test("完成页可向前后相邻套题导航，不循环越界且不修改套题状态",()=>{
+ const {previous,next}=adjacentSourceTests(sets,39);
+ assert.equal(previous.number,38);assert.equal(next.number,40);
+ assert.equal(adjacentSourceTests(sets,1).previous,null);
+ assert.equal(adjacentSourceTests(sets,40).next,null);
+ assert.deepEqual(adjacentSourceTests(sets,0),{previous:null,next:null});
+ const sparse=[{...sets[39]}, {...sets[37]}, {...sets[38],available:false}];
+ assert.equal(adjacentSourceTests(sparse,38).next.number,40);
+ assert.equal(adjacentSourceTests(sparse,40).previous.number,38);
+ const p={attempts:20},q=pickSourceTestQuestion(p,next,null,()=>0);
+ recordSourceTestAnswer(p,next,q.id,"yes");
+ const old=JSON.stringify(p),neighbor=adjacentSourceTests(sets,39).next;
+ assert.equal(JSON.stringify(p),old);
+ assert.equal(sourceTestView(p,neighbor).done,1);
+ assert.notEqual(pickSourceTestQuestion(p,neighbor).id,q.id);
+ assert.equal(p.attempts,20);
+});
+test("完成页按钮复用已有切换入口，原始成绩与重新练习入口保留",()=>{
+ const app=readFileSync("site/assets/app.js","utf8");
+ const summary=app.slice(app.indexOf("function drawSourceTestSummary"),app.indexOf("function drawQuiz()"));
+ assert(summary.includes("adjacentSourceTests(originalTests,test.number)"));
+ assert(summary.includes("selectSourceTest(previous.number)"));
+ assert(summary.includes("selectSourceTest(following.number)"));
+ assert(summary.includes("previousButton.disabled=!previous;nextButton.disabled=!following"));
+ assert(summary.includes("restartSourceTest(p(),test)"));
+ assert(summary.includes('selectSourceTest("")'));
 });

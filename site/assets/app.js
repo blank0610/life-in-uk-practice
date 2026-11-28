@@ -91,7 +91,7 @@ const voice=createVoiceReader({
 });
 const bank=()=>data.selected==="custom"&&data.custom?data.custom:EMPTY;
 function p(){const t=data.byBank[data.selected];if(!t||!Number.isFinite(t.attempts)||!t.review||typeof t.review!=="object")data.byBank[data.selected]=fresh();const pr=data.byBank[data.selected];if(!pr.lastSeen)pr.lastSeen={};ensureHistory(pr);return pr;}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch{notify("本機存儲空間不足，請匯出備份");}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch{notify("本機儲存空間不足，請匯出備份");}}
 function notify(t){$("toast").textContent=traditionalAuditText(t);$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),3000);}
 function e(tag,cls="",value=""){const n=document.createElement(tag);if(cls)n.className=cls;if(value)n.textContent=value;return n;}
 function button(label,cls,fn){const b=e("button",cls,label);b.type="button";b.addEventListener("click",fn);return b;}
@@ -174,7 +174,7 @@ function toggleQuestionSave(id){
  if(timer){clearTimeout(timer);timer=null;}
  persist();draw();
  const hint=$("auto-next-hint");
- if(hint&&feedback==="yes")hint.textContent="手動收藏状態已更新；自動換題已暫停，可以閱讀解釋後再继續。";
+ if(hint&&feedback==="yes")hint.textContent="手動收藏狀態已更新；自動換題已暫停，可以閱讀解釋後再繼續。";
  notify(saved?"★ 已收藏：稍後會像錯題一樣加入隨機複習":"已取消收藏；如果原來答錯，仍會保留錯題複習");
 }
 // 「下一道隨機題」在朗讀控制行始終可用，未作答時只跳過，不計為答錯。
@@ -351,7 +351,7 @@ function selectSourceTest(value){
 function drawSourceTestSummary(root,test){
  const view=sourceTestView(p(),test);
  const summary=e("div","source-test-summary");
- summary.append(e("h3","","Test "+test.number+" · 本套已完成"),e("p","","答對 "+view.correct+" / "+view.total+" 道 · 答錯 "+view.wrong+" · 不懂 "+view.unsure),e("p","muted","已完成 "+view.completedRuns+" 次，錯題、收藏和累計學習紀錄继續保留。"));
+ summary.append(e("h3","","Test "+test.number+" · 本套已完成"),e("p","","答對 "+view.correct+" / "+view.total+" 道 · 答錯 "+view.wrong+" · 不懂 "+view.unsure),e("p","muted","已完成 "+view.completedRuns+" 次，錯題、收藏和累計學習紀錄繼續保留。"));
  const {previous,next:following}=adjacentSourceTests(originalTests,test.number);
  const actions=e("div","group source-test-navigation");
  const previousButton=button(previous?"← 上一套 · Test "+previous.number:"← 上一套","secondary",()=>{if(previous)selectSourceTest(previous.number);});
@@ -461,5 +461,5 @@ $("import-progress").addEventListener("change",async event=>{try{const raw=await
 mode=data.selected==="default"&&originalTests.some(t=>t.available&&t.number===Number(data.activeSourceTest))?"sourceTest":"all";
 syncAutoNextControl();
 changePage("practice");
-// 預設直接展示隨機題，無需先點擊“開始”；仍按進度及冷卻比例調度。
+// 預設直接展示隨機題，不必先點擊“開始”；仍按進度及冷卻比例調度。
 if(bank().questions.length)next();

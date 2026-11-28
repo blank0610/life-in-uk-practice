@@ -1,4 +1,4 @@
-// 左側選單单獨儲存顯示状態，不干擾題庫、答題進度、收藏或筆記。
+// 左側選單单獨儲存顯示狀態，不干擾題庫、答題進度、收藏或筆記。
 export const SIDEBAR_STORAGE_KEY="life-uk-sidebar-hidden-v1";
 
 export function getSavedSidebarState(storage,key=SIDEBAR_STORAGE_KEY){

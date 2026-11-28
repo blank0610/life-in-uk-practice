@@ -1,11 +1,11 @@
 import {traditionalAuditText} from "./traditional-audit-text.js";
-// 從獨立公開的 GitHub 倉庫實時讀取逐題質檢帳，既不讀取個人學習紀錄也不泄露使用者筆記。
+// 從獨立公開的 GitHub 倉庫即時讀取逐題質檢帳，既不讀取個人學習紀錄也不洩露使用者筆記。
 // 明確區分：已合併的主分支審核、審核中的 PR、使用者請求的個別截圖核對。
 export const describeAuditStatus=status=>({
   visually_checked:"原圖逐字核驗",
   text_screened_photo_unavailable:"文字初檢 · 原圖待核",
   needs_review:"發現疑點 · 待複核"
-})[status]||"状態待確認";
+})[status]||"狀態待確認";
 
 export function summarizeAudit(ledger){
   const entries=Array.isArray(ledger?.checkedThisRound)?ledger.checkedThisRound:[];

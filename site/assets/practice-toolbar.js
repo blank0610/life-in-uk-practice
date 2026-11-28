@@ -5,12 +5,12 @@ export function createPracticeToolbar({document,onSpeak,onStop,onPrevious,onSave
  let shown=null;
  const button=(text,cls,action)=>{const b=e("button",cls,text);b.type="button";b.addEventListener("click",action);return b;};
  const element=e("div","group voice-controls practice-toolbar");
- element.setAttribute("role","group");element.setAttribute("aria-label","练习与历史共用控制栏");
- const speak=button("🔊 朗读题目与全部选项","secondary",()=>{if(shown)onSpeak(shown);});
- const stop=button("■ 停止朗读","linkbutton",onStop);
- const previous=button("← 上一题","secondary",onPrevious);
- const save=button("☆ 收藏稍后复习","secondary save-review-button",()=>{if(shown)onSave(shown.id);});
- const next=button("下一题 →","primary",onNext);
+ element.setAttribute("role","group");element.setAttribute("aria-label","練習與歷史共用控制欄");
+ const speak=button("🔊 朗讀題目與全部選項","secondary",()=>{if(shown)onSpeak(shown);});
+ const stop=button("■ 停止朗讀","linkbutton",onStop);
+ const previous=button("← 上一題","secondary",onPrevious);
+ const save=button("☆ 收藏稍後複習","secondary save-review-button",()=>{if(shown)onSave(shown.id);});
+ const next=button("下一題 →","primary",onNext);
  const status=e("div","practice-toolbar-status");
  const support=e("span","muted"),live=e("span","muted");
  live.id="voice-status";live.setAttribute("role","status");live.setAttribute("aria-live","polite");
@@ -19,11 +19,11 @@ export function createPracticeToolbar({document,onSpeak,onStop,onPrevious,onSave
   if(shown!==question)live.textContent="";
   shown=question;
   speak.disabled=!speakingSupported;previous.disabled=!canPrevious;
-  save.textContent=saved?"★ 已收藏 · 取消":"☆ 收藏稍后复习";
+  save.textContent=saved?"★ 已收藏 · 取消":"☆ 收藏稍後複習";
   save.setAttribute("aria-pressed",String(saved));
-  save.title=saved?"取消手动收藏，不删除真正的错题记录":"将这题加入随机复习和错题专项，即使答对也会再次出现";
-  next.title=inHistory?(returnsToCurrent?"返回当前练习题":"查看下一条历史作答"):inSourceTest?"下一道原始套题":"抽取下一道随机题";
+  save.title=saved?"取消手動收藏，不刪除真正的錯題紀錄":"將這題加入隨機複習和錯題專項，即使答對也會再次出現";
+  next.title=inHistory?(returnsToCurrent?"返回當前練習題":"查看下一條歷史作答"):inSourceTest?"下一道原始套題":"抽取下一道隨機題";
   next.setAttribute("aria-label",next.title);
-  support.textContent=speakingSupported?"优先使用英式英语语音":"此浏览器不支持语音朗读";
+  support.textContent=speakingSupported?"優先使用英式英語語音":"此瀏覽器不支援語音朗讀";
  }};
 }

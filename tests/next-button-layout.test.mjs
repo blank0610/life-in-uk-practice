@@ -6,22 +6,22 @@ const app=readFileSync(new URL("../site/assets/app.js",import.meta.url),"utf8");
 const css=readFileSync(new URL("../site/index.html",import.meta.url),"utf8");
 
 const toolbar=readFileSync(new URL("../site/assets/practice-toolbar.js",import.meta.url),"utf8");
-test("下一题按钮只出现一次，位于共用的朗读、停止、上一题、收藏控制栏",()=>{
-  assert.equal((toolbar.match(/button\("下一题 →"/g)||[]).length,1);
-  const order=["朗读题目与全部选项","停止朗读","← 上一题","☆ 收藏稍后复习","下一题 →"];
+test("下一題按鈕只出現一次，位於共用的朗讀、停止、上一題、收藏控制欄",()=>{
+  assert.equal((toolbar.match(/button\("下一題 →"/g)||[]).length,1);
+  const order=["朗讀題目與全部選項","停止朗讀","← 上一題","☆ 收藏稍後複習","下一題 →"];
   assert(order.every((s,i)=>toolbar.includes(s)&&(!i||toolbar.indexOf(s)>toolbar.indexOf(order[i-1]))));
   assert(toolbar.includes("element.append(speak,stop,previous,save,next,status)"));
   assert(app.includes("onNext:nextFromControls"));
   assert(app.includes("if(historyIndex!==null){forwardHistory();return;}"));
 });
-test("跳题继续保留错题专项已完成的处理和停止旧朗读",()=>{
+test("跳題继續保留錯題專項已完成的處理和停止舊朗讀",()=>{
   const fn=app.slice(app.indexOf("function nextFromControls(){"),app.indexOf("function drawQuiz(){"));
   assert(fn.includes('mode==="review"&&!pending().length'));
   assert(fn.includes('changePage("review")'));
   assert(fn.includes('else next()'));
   assert(/function next\(\)\s*\{\s*cancel\(\);/.test(app));
 });
-test("窄屏设备允许朗读控制栏换行，避免下一题按钮被裁切",()=>{
+test("窄屏裝置允許朗讀控制欄換行，避免下一題按鈕被裁切",()=>{
   assert(css.includes(".voice-controls"));
   assert(css.includes(".group{display:flex;"));
   assert(css.includes(".practice-toolbar{display:flex;flex-wrap:wrap"));

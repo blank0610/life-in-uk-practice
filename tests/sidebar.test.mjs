@@ -13,7 +13,7 @@ function fakeDom(){
  const parts={".layout":layout,"#sidebar-nav":sidebar,"#sidebar-toggle":button,"#sidebar-toggle-label":label};
  return {root:{querySelector:selector=>parts[selector]},layout,sidebar,button,label,attributes,listeners};
 }
-test("打开网站默认展示左侧菜单，可点击隐藏并且展开按钮一直在顶部",()=>{
+test("打開網站預設展示左側選單，可點擊隱藏並且展開按鈕一直在顶部",()=>{
  const dom=fakeDom(),store=new Map();
  const storage={getItem:key=>store.get(key)??null,setItem:(key,value)=>store.set(key,value)};
  const controller=setupSidebar({root:dom.root,storage});
@@ -25,15 +25,15 @@ test("打开网站默认展示左侧菜单，可点击隐藏并且展开按钮�
  assert.equal(dom.layout.has("sidebar-collapsed"),true);
  assert.equal(dom.attributes.get("aria-expanded"),"false");
  assert.equal(dom.attributes.get("sidebar:aria-hidden"),"true");
- assert.equal(dom.sidebar.inert,true,"收起后导航不接收键盘焦点");
- assert.equal(dom.label.textContent,"展开菜单");
+ assert.equal(dom.sidebar.inert,true,"收起後導航不接收鍵盤焦點");
+ assert.equal(dom.label.textContent,"展開選單");
  assert.equal(store.get(SIDEBAR_STORAGE_KEY),"1");
  dom.listeners.get("click")();
  assert.equal(controller.isHidden(),false);
- assert.equal(dom.sidebar.inert,false,"展开导航后恢复可访问");
+ assert.equal(dom.sidebar.inert,false,"展開導航後恢復可存取");
  assert.equal(store.get(SIDEBAR_STORAGE_KEY),"0");
 });
-test("重新打开页面时恢复上次隐藏状态，不影响其他 localStorage 记录",()=>{
+test("重新打開頁面時恢復上次隱藏状態，不影响其他 localStorage 紀錄",()=>{
  const dom=fakeDom(),store=new Map([[SIDEBAR_STORAGE_KEY,"1"],["life-uk-practice-v1",'{"attempts":52}']]);
  const storage={getItem:key=>store.get(key)??null,setItem:(key,value)=>store.set(key,value)};
  assert.equal(getSavedSidebarState(storage),true);
@@ -41,7 +41,7 @@ test("重新打开页面时恢复上次隐藏状态，不影响其他 localStora
  assert.equal(dom.layout.has("sidebar-collapsed"),true);
  assert.equal(store.get("life-uk-practice-v1"),'{"attempts":52}');
 });
-test("浏览器禁止存储时可继续手动切换菜单",()=>{
+test("瀏覽器禁止存儲時可继續手動切換選單",()=>{
  const dom=fakeDom();
  const storage={getItem(){throw Error("blocked")},setItem(){throw Error("blocked")}};
  assert.equal(getSavedSidebarState(storage),false);
@@ -49,7 +49,7 @@ test("浏览器禁止存储时可继续手动切换菜单",()=>{
  assert.equal(dom.layout.has("sidebar-collapsed"),true);
  assert.doesNotThrow(()=>saveSidebarState(storage,true));
 });
-test("现代化菜单按钮：简洁面板SVG、键盘焦点和悬停提示",()=>{
+test("現代化選單按鈕：簡洁面板SVG、鍵盤焦點和悬停提示",()=>{
  assert(html.includes('id="sidebar-toggle" class="sidebar-toggle"'));
  assert(html.includes('aria-controls="sidebar-nav" aria-expanded="true"'));
  assert(html.includes('class="sidebar-toggle-icon"'));
@@ -58,9 +58,9 @@ test("现代化菜单按钮：简洁面板SVG、键盘焦点和悬停提示",()=
  assert(html.includes(".sidebar-toggle:hover{"));
  assert(html.includes(".sidebar-toggle:focus-visible{"));
  assert(html.includes(".sidebar-collapsed .sidebar-chevron{transform:rotate(180deg)}"));
- assert(html.includes("title=\"收起左侧菜单\""));
+ assert(html.includes("title=\"收起左側選單\""));
 });
-test("桌面平滑折叠而手机不留空白；减少动态效果的用户不会看到动画",()=>{
+test("桌面平滑折疊而手機不留空白；减少動態效果的使用者不會看到動畫",()=>{
  assert(html.includes(".layout{transition:grid-template-columns"));
  assert(html.includes(".layout.sidebar-collapsed{grid-template-columns:0px minmax(0,1fr)}"));
  assert(html.includes(".layout.sidebar-collapsed aside{opacity:0;visibility:hidden;pointer-events:none"));

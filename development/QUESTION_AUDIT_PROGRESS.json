@@ -3,7 +3,7 @@
   "repository": "blank0610/life-in-uk-practice",
   "bankCount": 966,
   "round": 2,
-  "nextIndex": 120,
+  "nextIndex": 132,
   "batchSize": 12,
   "checkedThisRound": [
     {
@@ -1499,6 +1499,144 @@
       "imageCompared": false,
       "checkedAt": "2026-11-28T07:20:49Z",
       "note": "逐项文字初检，待原图核验，不修改。"
+    },
+    {
+      "number": 121,
+      "id": "zip-145",
+      "sourceScreenshot": 145,
+      "status": "visually_checked",
+      "findings": [
+        "选项 Landon → London；解释 Whitehall 后恢复逗号"
+      ],
+      "imageCompared": true,
+      "checkedAt": "2026-11-28T19:04:00Z",
+      "note": "实际打开 lift in uk QA 1.zip 中对应编号 PNG，逐项核对题干、全部选项、绿色正确答案及解释。已确认的差异在同一开发分支恢复。"
+    },
+    {
+      "number": 122,
+      "id": "zip-146",
+      "sourceScreenshot": 146,
+      "status": "visually_checked",
+      "findings": [],
+      "imageCompared": true,
+      "checkedAt": "2026-11-28T19:04:00Z",
+      "note": "实际打开 lift in uk QA 1.zip 中对应编号 PNG，逐项核对题干、全部选项、绿色正确答案及解释。已确认的差异在同一开发分支恢复。"
+    },
+    {
+      "number": 123,
+      "id": "zip-147",
+      "sourceScreenshot": 147,
+      "status": "visually_checked",
+      "findings": [
+        "原解释为空，恢复原图完整解释"
+      ],
+      "imageCompared": true,
+      "checkedAt": "2026-11-28T19:04:00Z",
+      "note": "实际打开 lift in uk QA 1.zip 中对应编号 PNG，逐项核对题干、全部选项、绿色正确答案及解释。已确认的差异在同一开发分支恢复。"
+    },
+    {
+      "number": 124,
+      "id": "zip-148",
+      "sourceScreenshot": 148,
+      "status": "visually_checked",
+      "findings": [],
+      "imageCompared": true,
+      "checkedAt": "2026-11-28T19:04:00Z",
+      "note": "实际打开 lift in uk QA 1.zip 中对应编号 PNG，逐项核对题干、全部选项、绿色正确答案及解释。已确认的差异在同一开发分支恢复。"
+    },
+    {
+      "number": 125,
+      "id": "zip-149",
+      "sourceScreenshot": 149,
+      "status": "visually_checked",
+      "findings": [],
+      "imageCompared": true,
+      "checkedAt": "2026-11-28T19:04:00Z",
+      "note": "实际打开 lift in uk QA 1.zip 中对应编号 PNG，逐项核对题干、全部选项、绿色正确答案及解释。已确认的差异在同一开发分支恢复。"
+    },
+    {
+      "number": 126,
+      "id": "zip-150",
+      "sourceScreenshot": 150,
+      "status": "visually_checked",
+      "findings": [
+        "题干 lan → Ian；解释 1968 后补句号"
+      ],
+      "imageCompared": true,
+      "checkedAt": "2026-11-28T19:04:00Z",
+      "note": "实际打开 lift in uk QA 1.zip 中对应编号 PNG，逐项核对题干、全部选项、绿色正确答案及解释。已确认的差异在同一开发分支恢复。"
+    },
+    {
+      "number": 127,
+      "id": "zip-151",
+      "sourceScreenshot": 151,
+      "status": "visually_checked",
+      "findings": [
+        "解释 Members → members，与原图一致"
+      ],
+      "imageCompared": true,
+      "checkedAt": "2026-11-28T19:04:00Z",
+      "note": "实际打开 lift in uk QA 1.zip 中对应编号 PNG，逐项核对题干、全部选项、绿色正确答案及解释。已确认的差异在同一开发分支恢复。"
+    },
+    {
+      "number": 128,
+      "id": "zip-152",
+      "sourceScreenshot": 152,
+      "status": "visually_checked",
+      "findings": [
+        "选项 Facebook → facebook，与原图一致；保留原图地址及电话，不外查"
+      ],
+      "imageCompared": true,
+      "checkedAt": "2026-11-28T19:04:00Z",
+      "note": "实际打开 lift in uk QA 1.zip 中对应编号 PNG，逐项核对题干、全部选项、绿色正确答案及解释。已确认的差异在同一开发分支恢复。"
+    },
+    {
+      "number": 129,
+      "id": "zip-153",
+      "sourceScreenshot": 153,
+      "status": "visually_checked",
+      "findings": [
+        "题干 16897 → 1689?"
+      ],
+      "imageCompared": true,
+      "checkedAt": "2026-11-28T19:04:00Z",
+      "note": "实际打开 lift in uk QA 1.zip 中对应编号 PNG，逐项核对题干、全部选项、绿色正确答案及解释。已确认的差异在同一开发分支恢复。"
+    },
+    {
+      "number": 130,
+      "id": "zip-154",
+      "sourceScreenshot": 154,
+      "status": "visually_checked",
+      "findings": [
+        "原图题干确为 Avon George，保留原文，不凭常识修改"
+      ],
+      "imageCompared": true,
+      "checkedAt": "2026-11-28T19:04:00Z",
+      "note": "实际打开 lift in uk QA 1.zip 中对应编号 PNG，逐项核对题干、全部选项、绿色正确答案及解释。原图疑似地名错误，保持原文。"
+    },
+    {
+      "number": 131,
+      "id": "zip-155",
+      "sourceScreenshot": 155,
+      "status": "visually_checked",
+      "findings": [
+        "解释末句缺失，恢复原图完整末句"
+      ],
+      "imageCompared": true,
+      "checkedAt": "2026-11-28T19:04:00Z",
+      "note": "实际打开 lift in uk QA 1.zip 中对应编号 PNG，逐项核对题干、全部选项、绿色正确答案及解释。已确认的差异在同一开发分支恢复。"
+    },
+    {
+      "number": 132,
+      "id": "zip-156",
+      "sourceScreenshot": 156,
+      "status": "visually_checked",
+      "findings": [
+        "解释末句缺失，恢复原图完整末句"
+      ],
+      "imageCompared": true,
+      "checkedAt": "2026-11-28T19:04:00Z",
+      "note": "实际打开 lift in uk QA 1.zip 中对应编号 PNG，逐项核对题干、全部选项、绿色正确答案及解释。已确认的差异在同一开发分支恢复。"
     }
   ],
   "completedRounds": [
@@ -1512,8 +1650,8 @@
       "archivePath": "development/audit-history/round-001.json"
     }
   ],
-  "lastCheckedAt": "2026-11-28T07:20:49Z",
-  "lastCheckedId": "zip-144",
+  "lastCheckedAt": "2026-11-28T19:04:00Z",
+  "lastCheckedId": "zip-156",
   "auditMeaning": "text_screened_photo_unavailable = 已检查 GitHub 显示文本，原始截图尚未核对；visually_checked 必须实际打开用户原始照片并对照题干、选项、答案与解释",
   "scope": "仅 Life in the UK；不得操作 Stock AI 2"
 }

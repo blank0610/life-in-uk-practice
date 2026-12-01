@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {loadQuestionBank} from "../scripts/audit-question-bank.mjs";
 import {ORIGINAL_TESTS,ORIGINAL_TEST_VARIANTS} from "../site/data/original-tests.js";
-import {buildOriginalTests,sourceTestView,pickSourceTestQuestion,recordSourceTestAnswer,restartSourceTest,adjacentSourceTests} from "../site/assets/original-test-practice.js";
+import {buildOriginalTests,sourceTestView,pickSourceTestQuestion,recordSourceTestAnswer,restartSourceTest,adjacentSourceTests,enterSourceTest} from "../site/assets/original-test-practice.js";
 const bank=loadQuestionBank(),sets=buildOriginalTests(bank);
 test("原图40套各24题，全部引用有效题ID，无新题或旧ID删除",()=>{
  assert.deepEqual(sets.map(t=>t.number),Array.from({length:40},(_,i)=>i+1));
@@ -124,6 +124,46 @@ test("完成页按钮复用已有切换入口，原始成绩与重新练习入�
  assert(summary.includes("selectSourceTest(previous.number)"));
  assert(summary.includes("selectSourceTest(following.number)"));
  assert(summary.includes("previousButton.disabled=!previous;nextButton.disabled=!following"));
- assert(summary.includes("restartSourceTest(p(),test)"));
+ assert(summary.includes("selectSourceTest(test.number)"));
  assert(summary.includes('selectSourceTest("")'));
+});
+
+test("所有已完成套題再次選擇即可重練，包含 Test 30、31；舊成績及未完成套題不受影響",()=>{
+ const p={attempts:1195,correct:932,review:{keep:{pending:true}},notes:{keep:"keep"}};
+ for(const t of sets){
+  for(let q=pickSourceTestQuestion(p,t,null,()=>0);q;q=pickSourceTestQuestion(p,t,q.id)){
+   assert(recordSourceTestAnswer(p,t,q.id,"yes"));
+  }
+ }
+ const restored=JSON.parse(JSON.stringify(p));
+ for(const t of sets){
+  const old=structuredClone(restored.sourceTestProgress[t.number]);
+  const other=sets.find(x=>x.number!==t.number);
+  const otherBefore=structuredClone(restored.sourceTestProgress[other.number]);
+  assert(enterSourceTest(restored,t,()=>0));
+  const s=restored.sourceTestProgress[t.number];
+  assert.equal(s.completedRuns,old.completedRuns);
+  assert.deepEqual(s.lastResult,old.lastResult);
+  assert.notDeepEqual(s.order,old.order);
+  assert.equal(sourceTestView(restored,t).done,0);
+  const q=pickSourceTestQuestion(restored,t);
+  assert.equal(q.sourceTest,t.number);
+  assert(recordSourceTestAnswer(restored,t,q.id,"no"));
+  const inProgress=structuredClone(s);
+  assert.equal(enterSourceTest(restored,t,()=>0.99),false);
+  assert.deepEqual(restored.sourceTestProgress[t.number],inProgress);
+  assert.deepEqual(restored.sourceTestProgress[other.number],otherBefore);
+ }
+ assert.equal(restored.attempts,1195);assert.equal(restored.correct,932);
+ assert.deepEqual(restored.review,p.review);assert.deepEqual(restored.notes,p.notes);
+});
+test("完成頁的下拉選擇、上一套、下一套、再練一次和頂部下一題共用明確進入入口",()=>{
+ const app=readFileSync("site/assets/app.js","utf8");
+ const entry=app.slice(app.indexOf("function selectSourceTest(value)"),app.indexOf("function drawSourceTestSummary"));
+ assert(entry.includes("if(test)enterSourceTest(p(),test);"));
+ assert(entry.includes("persist();next();changePage"));
+ assert(app.includes('sourceSelect.addEventListener("change",event=>selectSourceTest(event.target.value))'));
+ assert(app.includes('if(question)nextFromControls();else selectSourceTest(test.number)'));
+ assert(app.includes('"開始新一輪 →"'));
+ assert.equal((app.match(/enterSourceTest\(p\(\),test\)/g)||[]).length,1);
 });

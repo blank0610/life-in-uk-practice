@@ -1,6 +1,6 @@
 import {traditionalAuditText} from "./traditional-audit-text.js";
 import {shuffle} from "./random-order.js";
-import {buildOriginalTests,sourceTestView,pickSourceTestQuestion,recordSourceTestAnswer,restartSourceTest,adjacentSourceTests} from "./original-test-practice.js?v=20261129-adjacent-tests";
+import {buildOriginalTests,sourceTestView,pickSourceTestQuestion,recordSourceTestAnswer,enterSourceTest,adjacentSourceTests} from "./original-test-practice.js?v=20261201-reenter-tests";
 import {GROUP_SIZES,studyProgressView,setStudyGroupSize,usesStudyProgress,recordModeStudyCompletion} from "./study-progress.js?v=20261129-isolated-progress";
 import {createPracticeToolbar} from "./practice-toolbar.js?v=20261129-zh-hant";
 import {additionalQuestions,appendAdditionalQuestions} from "../data/additional-questions.js";
@@ -340,12 +340,13 @@ function syncSourceTestControls(){
  select.disabled=data.selected!=="default"||!originalTests.some(t=>t.available);
  select.value=test?String(test.number):"";
  label.textContent=test?"原始套題練習 · Test "+test.number:"隨機練習";
- $("new-question").textContent=test?"下一題 →":"⤨ 隨機換題";
+ $("new-question").textContent=test?(!question&&sourceTestView(p(),test).complete?"開始新一輪 →":"下一題 →"):"⤨ 隨機換題";
  if(page==="practice")$("page-name").textContent=test?"原始套題練習":"隨機練習";
 }
 function selectSourceTest(value){
  cancel();const test=data.selected==="default"&&originalTests.find(t=>t.available&&String(t.number)===String(value));
  mode=test?"sourceTest":"all";data.activeSourceTest=test?test.number:null;
+ if(test)enterSourceTest(p(),test);
  question=null;historyIndex=null;currentRecordSeq=null;lastId=null;feedback=null;selected.clear();persist();next();changePage("practice");
 }
 function drawSourceTestSummary(root,test){
@@ -357,7 +358,7 @@ function drawSourceTestSummary(root,test){
  const previousButton=button(previous?"← 上一套 · Test "+previous.number:"← 上一套","secondary",()=>{if(previous)selectSourceTest(previous.number);});
  const nextButton=button(following?"下一套 · Test "+following.number+" →":"下一套 →","primary",()=>{if(following)selectSourceTest(following.number);});
  previousButton.disabled=!previous;nextButton.disabled=!following;
- actions.append(previousButton,nextButton,button("再練一次","secondary",()=>{if(restartSourceTest(p(),test)){persist();question=null;next();}}),button("返回隨機練習","secondary",()=>selectSourceTest("")));
+ actions.append(previousButton,nextButton,button("再練一次","secondary",()=>selectSourceTest(test.number)),button("返回隨機練習","secondary",()=>selectSourceTest("")));
  summary.append(actions);root.append(summary);
 }
 function drawQuiz(){
@@ -450,7 +451,7 @@ document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",(
 const sourceSelect=$("source-test-select");
 for(const test of originalTests){const option=e("option","","Test "+test.number+" · "+test.entries.length+" 道"+(test.available?"":"（題庫缺失）"));option.value=String(test.number);option.disabled=!test.available;sourceSelect.append(option);}
 sourceSelect.addEventListener("change",event=>selectSourceTest(event.target.value));
-$("new-question").addEventListener("click",()=>{if(activeSourceTest()){if(question)nextFromControls();return;}mode="all";data.activeSourceTest=null;persist();next();});
+$("new-question").addEventListener("click",()=>{const test=activeSourceTest();if(test){if(question)nextFromControls();else selectSourceTest(test.number);return;}mode="all";data.activeSourceTest=null;persist();next();});
 $("start-review").addEventListener("click",()=>start("review"));
 $("refresh-audit").addEventListener("click",()=>renderAuditDashboard($("audit-panel"),{repo:$("page-audit").dataset.githubRepo}));
 $("choose-default").addEventListener("click",()=>choose("default"));

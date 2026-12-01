@@ -55,8 +55,12 @@ export function recordSourceTestAnswer(progress,test,id,result){
  return true;
 }
 export function restartSourceTest(progress,test,random=Math.random){
- if(!test?.available||!sourceTestView(progress,test).complete)return false;
+ if(!test?.available)return false;
+ const view=sourceTestView(progress,test);
+ if(!view.complete)return false;
  const s=ensureSourceSession(progress,test);
+ // Preserve the just-completed score, including older backups without lastResult.
+ s.lastResult={correct:view.correct,wrong:view.wrong,unsure:view.unsure,total:view.total};
  const previous=s.order;
  s.order=shuffle(test.entries.map(e=>e.questionId),random);
  // Avoid the unlikely exact same sequence in consecutive completed runs.
@@ -71,4 +75,11 @@ export function adjacentSourceTests(tests,currentNumber){
  const available=tests.filter(t=>t.available).slice().sort((a,b)=>a.number-b.number);
  const index=available.findIndex(t=>t.number===currentNumber);
  return index<0?{previous:null,next:null}:{previous:available[index-1]??null,next:available[index+1]??null};
+}
+
+// Explicitly entering a test restarts a completed round, but resumes an unfinished one.
+// Rendering, restoring a backup and refreshing are not explicit entry actions.
+export function enterSourceTest(progress,test,random=Math.random){
+ if(!test?.available)return false;
+ return restartSourceTest(progress,test,random);
 }

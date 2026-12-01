@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {questionSpeechParts,answerSpeechParts,selectEnglishVoice,createVoiceReader} from "../site/assets/voice-reader.js";
+import {questionSpeechParts,answerSpeechParts,selectEnglishVoice,createVoiceReader,englishVoices,normalizeVoiceSettings,VOICE_SAMPLE} from "../site/assets/voice-reader.js";
 
 const q={
   question:"When did the Black Death come to England?",
@@ -78,4 +78,26 @@ test("不支持浏览器语音时安全禁用",()=>{
   assert.equal(reader.supported,false);
   assert.equal(reader.playQuestion(q),false);
   reader.stop();
+});
+
+test("自動優先較自然的英式聲線，手動選擇及缺失聲線回退",()=>{
+ const voices=[{lang:"en-US",name:"US Natural",voiceURI:"us"},{lang:"en-GB",name:"UK Standard",voiceURI:"uk"},{lang:"en-GB",name:"UK Natural",voiceURI:"natural"},{lang:"zh-HK",name:"Cantonese",voiceURI:"zh"}];
+ assert.equal(selectEnglishVoice(voices).voiceURI,"natural");
+ assert.equal(selectEnglishVoice(voices,"uk").voiceURI,"uk");
+ assert.equal(selectEnglishVoice(voices,"us").voiceURI,"us");
+ assert.equal(selectEnglishVoice(voices,"zh").voiceURI,"natural");
+ assert.equal(selectEnglishVoice(voices,"missing").voiceURI,"natural");
+ assert.equal(englishVoices(voices).length,3);
+ assert.deepEqual(normalizeVoiceSettings({rate:99,voiceId:42}),{rate:0.9,voiceId:""});
+});
+test("試聽、題目及答案使用最新聲線與語速，保留原始內容",()=>{
+ const utterances=[];let prefs={voiceId:"uk",rate:0.75};
+ const voices=[{lang:"en-GB",name:"UK",voiceURI:"uk"},{lang:"en-GB",name:"UK Natural",voiceURI:"natural"}];
+ class Utterance{constructor(text){this.text=text;}}
+ const reader=createVoiceReader({synthesis:{speak(u){utterances.push(u)},cancel(){},getVoices(){return voices}},Utterance,getSettings:()=>prefs});
+ assert(reader.playSample());assert.equal(utterances.at(-1).text,VOICE_SAMPLE);assert.equal(utterances.at(-1).rate,0.75);assert.equal(utterances.at(-1).voice.voiceURI,"uk");
+ prefs={voiceId:"natural",rate:1.1};reader.playQuestion(q);
+ assert.equal(utterances.at(-1).text,q.question);assert.equal(utterances.at(-1).voice.voiceURI,"natural");assert.equal(utterances.at(-1).rate,1.1);
+ reader.playAnswer(q);assert.equal(utterances.at(-1).text,"The correct answer is In 1348.");
+ assert.equal(utterances.at(-1).rate,1.1);
 });

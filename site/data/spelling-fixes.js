@@ -233,3 +233,13 @@ window.LIFE_UK_TEXT_FIXES["zip-520"]={...(window.LIFE_UK_TEXT_FIXES["zip-520"]||
 
 // 原图 #186：1801 人口题正确选项 8 million，OCR 将 8 误作 $；保留其他文字和原答案下标。
 window.LIFE_UK_TEXT_FIXES["zip-186"]={options:{"1":[["$ million","8 million"]]}};
+
+// 第2轮第121–132题：逐张对照用户 ZIP #145–156；仅恢复原图文字，不改变正确答案。
+window.LIFE_UK_TEXT_FIXES["zip-145"]={...(window.LIFE_UK_TEXT_FIXES["zip-145"]||{}),...{"optionsText":["Cardiff, Wales","Whitehall, London","Hounslow Heath, London","Piccadilly Circus, London"],"correctOptionIndices":[1],"explanationText":"The Cenotaph, the Centrepiece to the Remembrance Day service, is located in Whitehall, London."}};
+window.LIFE_UK_TEXT_FIXES["zip-147"]={...(window.LIFE_UK_TEXT_FIXES["zip-147"]||{}),...{"explanationText":"Bradley Wiggins became the first Briton to win the ‘Tour de France’."}};
+window.LIFE_UK_TEXT_FIXES["zip-150"]={...(window.LIFE_UK_TEXT_FIXES["zip-150"]||{}),...{"questionText":"What do Ian McEwan, Hilary Mantel and Julian Barnes have in common?","explanationText":"The Man Booker Prize for Fiction is awarded annually for the best fiction novel written by an author from the Commonwealth, Ireland or Zimbabwe. It has been awarded since 1968. Past winners include Ian McEwan, Hilary Mantel and Julian Barnes."}};
+window.LIFE_UK_TEXT_FIXES["zip-151"]={...(window.LIFE_UK_TEXT_FIXES["zip-151"]||{}),...{"explanationText":"The Northern Ireland Assembly has 90 elected members, known as MLAs (members of the Legislative Assembly). They are elected using a form of proportional representation."}};
+window.LIFE_UK_TEXT_FIXES["zip-152"]={...(window.LIFE_UK_TEXT_FIXES["zip-152"]||{}),...{"optionsText":["By letter","By going to your local council and asking for an appointment","By phoning their constituency office","Through facebook"],"correctOptionIndices":[0,2]}};
+window.LIFE_UK_TEXT_FIXES["zip-153"]={...(window.LIFE_UK_TEXT_FIXES["zip-153"]||{}),...{"questionText":"What did the’Bill of Rights’ confirm in 1689?"}};
+window.LIFE_UK_TEXT_FIXES["zip-155"]={...(window.LIFE_UK_TEXT_FIXES["zip-155"]||{}),...{"explanationText":"The British constitution is not written down in any single document, and therefore it is described as ‘unwritten’. This is mainly because the UK, unlike America or France, has never had a revolution which led permanently to a totally new system of government."}};
+window.LIFE_UK_TEXT_FIXES["zip-156"]={...(window.LIFE_UK_TEXT_FIXES["zip-156"]||{}),...{"explanationText":"During the Victorian period, the British Empire grew to cover all of India, Australia and large parts of Africa. It became the largest empire the world has ever seen, with an estimated population of more than 400 million people."}};

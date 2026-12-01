@@ -6,7 +6,8 @@ import {createPracticeToolbar} from "./practice-toolbar.js?v=20261129-zh-hant";
 import {additionalQuestions,appendAdditionalQuestions} from "../data/additional-questions.js";
 import {pickScheduled,cooldownRequired} from "./scheduler.js?v=20261119-percentage-mix";
 import {applyTextFixes} from "./quality-fixes.js?v=20261129-zh-hant";
-import {createVoiceReader} from "./voice-reader.js";
+import {createVoiceReader,normalizeVoiceSettings} from "./voice-reader.js?v=20261202-voice";
+import {createVoiceSettings} from "./voice-settings.js?v=20261202-voice";
 import {autoNextIsEnabled,shouldAutoAdvance} from "./auto-next.js";
 import {ensureHistory,appendHistory,updateHistoryResult,saveHistoryNote,previousHistoryIndex,nextHistoryIndex,canGoBack} from "./history.js";
 import {isSavedForReview,isQueuedForReview,toggleSavedForReview} from "./review-bookmarks.js?v=20261119-review-batch";
@@ -68,7 +69,7 @@ if(window.LIFE_UK_PACKED){
   }catch(err){console.error("ZIP 題庫載入錯誤",err);window.LIFE_UK_IMPORT_ERROR=String(err);}
 }
 const originalTests=buildOriginalTests(EMPTY.questions);
-const blank=()=>({selected:"default",custom:null,byBank:{},autoNextEnabled:true,normalPercentage:DEFAULT_NORMAL_PERCENT,activeSourceTest:null});
+const blank=()=>({selected:"default",custom:null,byBank:{},autoNextEnabled:true,normalPercentage:DEFAULT_NORMAL_PERCENT,activeSourceTest:null,voiceSettings:{voiceId:"",rate:0.9}});
 const fresh=()=>({attempts:0,correct:0,review:{},recent:[],lastSeen:{},history:[],historySeq:0,notes:{}});
 let data=blank();
 try{const raw=JSON.parse(localStorage.getItem(KEY)||"null");if(raw&&typeof raw==="object"&&raw.byBank&&typeof raw.byBank==="object"){data={...blank(),...raw};if(data.custom)data.custom=validate(data.custom);if(!["default","custom"].includes(data.selected)||data.selected==="custom"&&!data.custom)data.selected="default";}}catch{data=blank();}
@@ -77,7 +78,7 @@ const $=id=>document.getElementById(id);
 const voice=createVoiceReader({
   synthesis:window.speechSynthesis,
   Utterance:window.SpeechSynthesisUtterance,
-  rate:0.92,
+  getSettings:()=>data.voiceSettings,
   onStatus(status){
     const label=$("voice-status");
     if(label)label.textContent=({
@@ -270,6 +271,7 @@ function drawHistory(root,record){
 }
 
 let practiceFrame=null;
+window.speechSynthesis?.addEventListener?.("voiceschanged",()=>practiceFrame?.voiceSettings.update());
 function ensurePracticeFrame(root){
  if(practiceFrame&&practiceFrame.root===root&&root.contains(practiceFrame.header))return practiceFrame;
  const header=e("div","practice-question-header");
@@ -298,9 +300,14 @@ function ensurePracticeFrame(root){
   onSave:id=>toggleQuestionSave(id),
   onNext:nextFromControls
  });
+ const voiceSettings=createVoiceSettings({
+  document,reader:voice,synthesis:window.speechSynthesis,getSettings:()=>data.voiceSettings,
+  onChange:value=>{data.voiceSettings=normalizeVoiceSettings(value);persist();},
+  onPreview:()=>{cancel();voice.playSample();}
+ });
  const mix=e("div","practice-mix-slot"),body=e("div","practice-question-body");
- root.replaceChildren(header,toolbar.element,mix,body);
- practiceFrame={root,header,label,meta,heading,toolbar,mix,body,progressLine,roundText,groupText,groupSize};
+ root.replaceChildren(header,toolbar.element,voiceSettings.element,mix,body);
+ practiceFrame={root,header,label,meta,heading,toolbar,voiceSettings,mix,body,progressLine,roundText,groupText,groupSize};
  return practiceFrame;
 }
 function updateStudyProgress(frame,view){
@@ -384,6 +391,7 @@ function drawQuiz(){
  if(usesStudyProgress(mode))updateStudyProgress(frame,studyProgressView(pr,bank().questions));
  frame.heading.textContent=shown.question;
  frame.toolbar.update({question:shown,saved:isSavedForReview(p().review[shown.id]),canPrevious:canGoBack(p(),historyIndex,currentRecordSeq),speakingSupported:voice.supported,inHistory:Boolean(record),returnsToCurrent:Boolean(record&&nextHistoryIndex(p(),historyIndex,currentRecordSeq)===null),inSourceTest:Boolean(test)});
+ frame.voiceSettings.update();
  drawPracticeMix(frame.mix);
  if(test){const v=sourceTestView(pr,test);frame.mix.append(e("div","notice","本套進度： "+v.done+" / "+v.total+" · 答對 "+v.correct+" 道。"+(v.complete?"本套已完成，點擊下一題查看成績。":"本套題目及選項均隨機排列；跳過的題會在本套後面再次出現。")));}
  const root=frame.body;root.replaceChildren();

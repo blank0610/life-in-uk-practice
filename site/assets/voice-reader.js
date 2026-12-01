@@ -11,13 +11,31 @@ export function answerSpeechParts(question){
   const label=question.correctAnswers.length===1?"The correct answer is ":"The correct answers are ";
   return [label+question.correctAnswers.join("; ")+".",String(question.explanation||"").trim()].filter(Boolean);
 }
-export function selectEnglishVoice(voices=[]){
-  return voices.find(v=>String(v?.lang||"").toLowerCase()==="en-gb")
-    ||voices.find(v=>String(v?.lang||"").toLowerCase().startsWith("en-gb"))
-    ||voices.find(v=>String(v?.lang||"").toLowerCase().startsWith("en"))
-    ||null;
+export const DEFAULT_VOICE_RATE=0.9;
+export const VOICE_RATES=Object.freeze([0.75,0.9,1,1.1,1.25]);
+export const VOICE_SAMPLE="Welcome to Life in the UK practice. Listen carefully to the question and choose the correct answer.";
+const language=v=>String(v?.lang||"").toLowerCase().replace(/_/g,"-");
+const isEnglish=v=>/^en(?:-|$)/.test(language(v));
+export const voiceKey=v=>String(v?.voiceURI||[v?.name||"",v?.lang||""].join("|"));
+export function normalizeVoiceSettings(value){
+ const rate=Number(value?.rate);
+ return {voiceId:typeof value?.voiceId==="string"?value.voiceId:"",rate:VOICE_RATES.includes(rate)?rate:DEFAULT_VOICE_RATE};
 }
-export function createVoiceReader({synthesis,Utterance,rate=0.92,onStatus=()=>{}}={}){
+// Quality names are a heuristic, not a guarantee of audio quality.
+function quality(v){
+ const name=String(v?.name||"")+" "+String(v?.voiceURI||"");
+ return /natural|neural|premium|enhanced|wavenet|studio/i.test(name)?3:/online|google/i.test(name)?2:/compact|espeak/i.test(name)?0:1;
+}
+export function englishVoices(voices=[]){
+ const seen=new Set();
+ return voices.filter(isEnglish).filter(v=>{const key=voiceKey(v);if(seen.has(key))return false;seen.add(key);return true;})
+  .sort((a,b)=>Number(language(b)==="en-gb")-Number(language(a)==="en-gb")||quality(b)-quality(a)||Number(Boolean(b.default))-Number(Boolean(a.default))||String(a.name||"").localeCompare(String(b.name||"")));
+}
+export function selectEnglishVoice(voices=[],preferred=""){
+ const ordered=englishVoices(voices);
+ return ordered.find(v=>preferred&&voiceKey(v)===preferred)||ordered[0]||null;
+}
+export function createVoiceReader({synthesis,Utterance,rate=DEFAULT_VOICE_RATE,getSettings=null,onStatus=()=>{}}={}){
   const supported=Boolean(synthesis&&typeof synthesis.speak==="function"&&typeof synthesis.cancel==="function"&&typeof Utterance==="function");
   let generation=0,playing=false;
   function stop(){
@@ -34,13 +52,14 @@ export function createVoiceReader({synthesis,Utterance,rate=0.92,onStatus=()=>{}
     let index=0;
     playing=true;
     onStatus("speaking");
-    const voice=selectEnglishVoice(synthesis.getVoices?.()||[]);
+    const settings=normalizeVoiceSettings(getSettings?getSettings():{rate});
+    const voice=selectEnglishVoice(synthesis.getVoices?.()||[],settings.voiceId);
     function continueSpeech(){
       if(generation!==id)return;
       if(index>=chunks.length){playing=false;onStatus("ended");return;}
       const line=new Utterance(chunks[index++]);
       line.lang=voice?.lang||"en-GB";
-      line.rate=rate;
+      line.rate=settings.rate;
       if(voice)line.voice=voice;
       line.onend=continueSpeech;
       line.onerror=()=>{
@@ -52,5 +71,5 @@ export function createVoiceReader({synthesis,Utterance,rate=0.92,onStatus=()=>{}
     continueSpeech();
     return true;
   }
-  return {supported,stop,playQuestion(q){return play(questionSpeechParts(q));},playAnswer(q){return play(answerSpeechParts(q));},isPlaying(){return playing;}};
+  return {supported,stop,playSample(){return play([VOICE_SAMPLE]);},playQuestion(q){return play(questionSpeechParts(q));},playAnswer(q){return play(answerSpeechParts(q));},isPlaying(){return playing;}};
 }

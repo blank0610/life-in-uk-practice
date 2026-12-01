@@ -1,4 +1,4 @@
-import {englishVoices,selectEnglishVoice,voiceKey,normalizeVoiceSettings,VOICE_RATES} from "./voice-reader.js?v=20261202-voice";
+import {englishVoices,selectEnglishVoice,voiceKey,normalizeVoiceSettings,VOICE_RATES} from "./voice-reader.js?v=20261202-voice-pauses";
 export function createVoiceSettings({document,reader,synthesis,getSettings,onChange,onPreview}){
  const e=(tag,cls="",text="")=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;};
  const element=e("details","voice-settings");

@@ -1,10 +1,19 @@
 // 浏览器原生语音朗读：无第三方 API、无麦克风权限、无云端依赖。
-export function questionSpeechParts(question){
+// Separate utterances and explicit pauses work even when a speech engine ignores punctuation.
+export const QUESTION_PAUSES=Object.freeze({question:500,label:350,option:550});
+export function questionSpeechPlan(question){
   if(!question||!Array.isArray(question.display))return [];
-  return [
-    String(question.question||"").trim(),
-    ...question.display.map((value,index)=>"Option "+String.fromCharCode(65+index)+". "+String(value).trim())
-  ].filter(Boolean);
+  const parts=[{text:String(question.question||"").trim(),pauseAfter:QUESTION_PAUSES.question}];
+  for(const [index,value] of question.display.entries()){
+    const text=String(value).trim();
+    if(!text)continue;
+    parts.push({text:"Option "+String.fromCharCode(65+index)+".",pauseAfter:QUESTION_PAUSES.label},
+      {text,pauseAfter:QUESTION_PAUSES.option});
+  }
+  return parts.filter(p=>p.text);
+}
+export function questionSpeechParts(question){
+  return questionSpeechPlan(question).map(p=>p.text);
 }
 export function answerSpeechParts(question){
   if(!question||!Array.isArray(question.correctAnswers)||!question.correctAnswers.length)return [];
@@ -35,41 +44,56 @@ export function selectEnglishVoice(voices=[],preferred=""){
  const ordered=englishVoices(voices);
  return ordered.find(v=>preferred&&voiceKey(v)===preferred)||ordered[0]||null;
 }
-export function createVoiceReader({synthesis,Utterance,rate=DEFAULT_VOICE_RATE,getSettings=null,onStatus=()=>{}}={}){
+export function createVoiceReader({synthesis,Utterance,rate=DEFAULT_VOICE_RATE,getSettings=null,onStatus=()=>{},setTimer=setTimeout,clearTimer=clearTimeout}={}){
   const supported=Boolean(synthesis&&typeof synthesis.speak==="function"&&typeof synthesis.cancel==="function"&&typeof Utterance==="function");
-  let generation=0,playing=false;
+  let generation=0,playing=false,pauseTimer=null;
   function stop(){
     generation++;
+    if(pauseTimer!==null){clearTimer(pauseTimer);pauseTimer=null;}
     if(supported)synthesis.cancel();
     const wasPlaying=playing;playing=false;
     if(wasPlaying)onStatus("stopped");
   }
   function play(parts){
-    if(!supported||!Array.isArray(parts)||!parts.some(x=>String(x||"").trim()))return false;
+    if(!supported||!Array.isArray(parts))return false;
+    const chunks=parts.map(part=>typeof part==="string"?{text:part.trim(),pauseAfter:0}:{text:String(part?.text||"").trim(),pauseAfter:Math.max(0,Number(part?.pauseAfter)||0)}).filter(p=>p.text);
+    if(!chunks.length)return false;
     stop();
     const id=generation;
-    const chunks=parts.map(x=>String(x||"").trim()).filter(Boolean);
     let index=0;
     playing=true;
     onStatus("speaking");
     const settings=normalizeVoiceSettings(getSettings?getSettings():{rate});
     const voice=selectEnglishVoice(synthesis.getVoices?.()||[],settings.voiceId);
     function continueSpeech(){
-      if(generation!==id)return;
+      if(generation!==id||!playing)return;
       if(index>=chunks.length){playing=false;onStatus("ended");return;}
-      const line=new Utterance(chunks[index++]);
+      const chunk=chunks[index++];
+      const line=new Utterance(chunk.text);
       line.lang=voice?.lang||"en-GB";
       line.rate=settings.rate;
       if(voice)line.voice=voice;
-      line.onend=continueSpeech;
-      line.onerror=()=>{
-        if(generation===id){playing=false;onStatus("error");}
+      let settled=false;
+      function fail(){
+        if(settled||generation!==id||!playing)return;
+        settled=true;playing=false;onStatus("error");
+      }
+      line.onend=()=>{
+        if(settled||generation!==id||!playing)return;
+        settled=true;
+        if(index<chunks.length&&chunk.pauseAfter>0){
+          pauseTimer=setTimer(()=>{
+            if(generation!==id||!playing)return;
+            pauseTimer=null;continueSpeech();
+          },chunk.pauseAfter);
+        }else continueSpeech();
       };
+      line.onerror=fail;
       try{synthesis.speak(line);}
-      catch{if(generation===id){playing=false;onStatus("error");}}
+      catch{fail();}
     }
     continueSpeech();
     return true;
   }
-  return {supported,stop,playSample(){return play([VOICE_SAMPLE]);},playQuestion(q){return play(questionSpeechParts(q));},playAnswer(q){return play(answerSpeechParts(q));},isPlaying(){return playing;}};
+  return {supported,stop,playSample(){return play([VOICE_SAMPLE]);},playQuestion(q){return play(questionSpeechPlan(q));},playAnswer(q){return play(answerSpeechParts(q));},isPlaying(){return playing;}};
 }

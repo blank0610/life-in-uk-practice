@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-25T10:11:56.777Z",
+  "checkedAt": "2026-12-25T17:36:39.944Z",
   "sourceSha": "d548d3f2b0e027ea52d9431279416d579a0b76d5",
   "expectedCount": 966,
   "scannedCount": 966,
@@ -14,7 +14,7 @@
   "unprocessedBatches": [],
   "severeCount": 0,
   "flaggedCount": 93,
-  "workflowRunId": "51768462716",
+  "workflowRunId": "51822952241",
   "event": "schedule",
   "sourceCounts": {
     "original": 487,
